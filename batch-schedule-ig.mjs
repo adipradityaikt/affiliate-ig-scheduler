@@ -17,70 +17,70 @@ if (!fs.existsSync(UPLOADED_DIR)) fs.mkdirSync(UPLOADED_DIR, { recursive: true }
 
 const PRIME_SLOTS = ['08:15', '12:30', '16:15', '19:30', '21:00', '22:30'];
 
-// 18 Pilihan Caption Pendek, Hook Kuat, Tanpa "Komen MAU"
+// 18 Pilihan Caption Pendek, Hook Kuat, Tanpa Bio & Tanpa "Komen MAU", Kode Tersembunyi (· {CODE})
 const CAPTION_TEMPLATES = [
   // #Curiosity
   {
-    text: 'Jujur baru nemu item se-worth it ini ✨\n👉 Cek kode #{CODE} di link Bio!\n#racunshopee #outfitpria #ootdpria',
+    text: 'Jujur baru nemu item se-worth it ini ✨\n#racunshopee #outfitpria #ootdpria · {CODE}',
   },
   {
-    text: 'Nggak nyangka detail aslinya sebagus ini 👀\n👉 Link kode #{CODE} ada di Bio!\n#shopeefinds #fashionpria #menswear',
+    text: 'Nggak nyangka detail aslinya sebagus ini 👀\n#shopeefinds #fashionpria #menswear · {CODE}',
   },
   {
-    text: 'Ternyata ini rahasia tampilan kelihatan mahal 🔥\n👉 Spill produk kode #{CODE} di Bio!\n#stylepria #ootdindo #racunbelanja',
+    text: 'Ternyata ini rahasia tampilan kelihatan mahal 🔥\n#stylepria #ootdindo #racunbelanja · {CODE}',
   },
   {
-    text: 'Wajib masuk keranjang sebelum stoknya ludes 👇\n👉 Klik kode #{CODE} di link Bio!\n#shopeehaul #outfitkeren #mensfashion',
+    text: 'Wajib masuk wishlist sebelum stoknya ludes 👇\n#shopeehaul #outfitkeren #mensfashion · {CODE}',
   },
 
   // #Pain
   {
-    text: 'Sering bingung mau pakai baju apa? Ini penyelamatnya 👌\n👉 Cek kode #{CODE} di link Bio!\n#bajupria #outfitkampus #ootdharian',
+    text: 'Sering bingung mau pakai baju apa? Ini penyelamatnya 👌\n#bajupria #outfitkampus #ootdharian · {CODE}',
   },
   {
-    text: 'Capek beli baju yang gampang kusut? Ganti ke ini 🙌\n👉 Link produk kode #{CODE} di Bio!\n#fashioncowok #cleanlook #mensstyle',
+    text: 'Capek beli baju yang gampang kusut? Ganti ke ini 🙌\n#fashioncowok #cleanlook #mensstyle · {CODE}',
   },
   {
-    text: 'Anti gerah & anti ribet buat dipakai seharian 💯\n👉 Cek kode #{CODE} di link Bio!\n#outfitnongkrong #shopeeaffiliate #ootdcowok',
+    text: 'Anti gerah & anti ribet buat dipakai seharian 💯\n#outfitnongkrong #shopeeaffiliate #ootdcowok · {CODE}',
   },
   {
-    text: 'Solusi cepat pas lagi buru-buru keluar rumah ⚡\n👉 Nomor #{CODE} ada di link Bio!\n#outfitminimalis #fashionpriaindonesia #menstyle',
+    text: 'Solusi cepat pas lagi buru-buru keluar rumah ⚡\n#outfitminimalis #fashionpriaindonesia #menstyle · {CODE}',
   },
 
   // #Desire
   {
-    text: 'Simple tapi efeknya langsung bikin rapi & dewasa ✨\n👉 Cek kode #{CODE} di link Bio!\n#outfitdate #gayapria #rekomendasioutfit',
+    text: 'Simple tapi efeknya langsung bikin rapi & dewasa ✨\n#outfitdate #gayapria #rekomendasioutfit · {CODE}',
   },
   {
-    text: 'Potongannya pas banget di bahu, auto naik level 🔥\n👉 Link kode #{CODE} tersedia di Bio!\n#mensoutfit #haulindo #styleinspo',
+    text: 'Potongannya pas banget di bahu, auto naik level 🔥\n#mensoutfit #haulindo #styleinspo · {CODE}',
   },
   {
-    text: 'Dipakai ngantor santai oke, buat ngedate makin cakep 👌\n👉 Klik kode #{CODE} di link Bio!\n#casualoutfit #fashionharian #racunoutfit',
+    text: 'Dipakai ngantor santai oke, buat ngedate makin cakep 👌\n#casualoutfit #fashionharian #racunoutfit · {CODE}',
   },
   {
-    text: 'Salah satu item andalan paling kepake bulan ini 💯\n👉 Spill kode #{CODE} di link Bio!\n#rekomendasishopee #outfitpria #ootd',
+    text: 'Salah satu item andalan paling kepake bulan ini 💯\n#rekomendasishopee #outfitpria #ootd · {CODE}',
   },
 
   // #Objection
   {
-    text: 'Harga ramah di kantong tapi jahitannya niat banget 🙌\n👉 Cek kode #{CODE} di link Bio!\n#racunshopee #fashiondaily #belanjaonline',
+    text: 'Harga ramah di kantong tapi jahitannya niat banget 🙌\n#racunshopee #fashiondaily #belanjaonline · {CODE}',
   },
   {
-    text: 'Bahannya adem & jatuhnya rapi, nggak kelihatan murahan ✨\n👉 Link produk kode #{CODE} di Bio!\n#ootdpria #menswear #shopeefinds',
+    text: 'Bahannya adem & jatuhnya rapi, nggak kelihatan murahan ✨\n#ootdpria #menswear #shopeefinds · {CODE}',
   },
   {
-    text: 'Gampang banget di-mix & match sama celana apa aja 👇\n👉 Cek nomor #{CODE} di link Bio!\n#stylepria #outfitkerenpria #shopeehaul',
+    text: 'Gampang banget di-mix & match sama celana apa aja 👇\n#stylepria #outfitkerenpria #shopeehaul · {CODE}',
   },
 
   // #Fear
   {
-    text: 'Stok ukuran favoritnya paling cepet habis ⚠️\n👉 Amankan kode #{CODE} di link Bio!\n#racuntiktok #fashionupdate #mensfashionindo',
+    text: 'Stok ukuran favoritnya paling cepet habis ⚠️\n#racuntiktok #fashionupdate #mensfashionindo · {CODE}',
   },
   {
-    text: 'Jangan sampai nyesel kehabisan warna incaranmu 👀\n👉 Langsung cek kode #{CODE} di link Bio!\n#racunbelanja #outfitpria #ootdindo',
+    text: 'Jangan sampai nyesel kehabisan warna incaranmu 👀\n#racunbelanja #outfitpria #ootdindo · {CODE}',
   },
   {
-    text: 'Mumpung masih ready, langsung cek sebelum sold out 🔥\n👉 Klik kode #{CODE} di link Bio!\n#shopeeaffiliate #fashionpria #menstyle',
+    text: 'Mumpung masih ready sebelum sold out 🔥\n#shopeeaffiliate #fashionpria #menstyle · {CODE}',
   },
 ];
 
