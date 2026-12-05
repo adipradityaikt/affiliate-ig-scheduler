@@ -1,3 +1,4 @@
+powershell -Command "$code = @'
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
@@ -21,19 +22,19 @@ const CAPTION_TEMPLATES = [
   {
     hook: 'Jujur baru nemu item se-worth it ini, dipakai langsung kelihatan rapi & mahal! ✨',
     body: 'Bahannya adem, jatuhnya pas di badan, dan gampang banget di-mix & match buat harian maupun hangout.',
-    cta: '👉 Cek produk kode #{CODE} di link Bio ya! Atau komen "MAU" biar gampang nyarinya 👇',
+    cta: '👉 Cek produk kode #{CODE} di link Bio ya! Atau komen \"MAU\" biar gampang nyarinya 👇',
     tags: '#outfitpria #fashionpria #ootdpria #racunshopee #stylepria #mensfashionindo #rekomendasioutfit',
   },
   {
     hook: 'Upgrade penampilan harian nggak perlu ribet, cukup pakai satu item andalan ini 🔥',
     body: 'Detail jahitan dan teksturnya rapi banget, nyaman dipakai seharian tanpa gerah.',
-    cta: '👉 Cek produk kode #{CODE} di link Bio! Komen "INFO" kalau mau spill ukuran & bahannya 👇',
+    cta: '👉 Cek produk kode #{CODE} di link Bio! Komen \"INFO\" kalau mau spill ukuran & bahannya 👇',
     tags: '#ootdindo #fashioncowok #outfitkampus #outfitnongkrong #shopeehaul #racunoutfit #menswear',
   },
   {
     hook: 'Buat yang sering bingung mau pakai baju apa, ini penyelamat outfit paling aman! 👌',
     body: 'Modelnya clean, timeless, dan bikin look kelihatan lebih dewasa & tertata.',
-    cta: '👉 Link beli kode #{CODE} ada di Bio profil ya! Tulis "SPILL" di komentar kalau suka model kayak gini 👇',
+    cta: '👉 Link beli kode #{CODE} ada di Bio profil ya! Tulis \"SPILL\" di komentar kalau suka model kayak gini 👇',
     tags: '#bajupria #outfitkeren #inspirasiootd #fashionharian #belanjaonline #racuntiktok #outfitminimalis',
   },
   {
@@ -100,18 +101,32 @@ async function publishNow(videoPath, caption) {
   }
 
   const containerId = createData.id;
-  for (let i = 0; i < 40; i++) {
+  let isFinished = false;
+
+  for (let i = 0; i < 90; i++) {
     await new Promise((r) => setTimeout(r, 5000));
     const statusRes = await fetch(
-      `https://graph.facebook.com/v21.0/${containerId}?fields=status_code&access_token=${IG_ACCESS_TOKEN}`
+      `https://graph.facebook.com/v21.0/${containerId}?fields=status_code,status&access_token=${IG_ACCESS_TOKEN}`
     );
     const statusData = await statusRes.json();
-    if (statusData.status_code === 'FINISHED') break;
-    if (statusData.status_code === 'ERROR') {
+    console.log(`  [STATUS ${i + 1}/90] ${statusData.status_code || 'UNKNOWN'}`);
+
+    if (statusData.status_code === 'FINISHED') {
+      isFinished = true;
+      break;
+    }
+    if (statusData.status_code === 'ERROR' || statusData.status_code === 'EXPIRED') {
       throw new Error('Instagram gagal memproses video: ' + JSON.stringify(statusData));
     }
   }
 
+  if (!isFinished) {
+    throw new Error('Timeout: Server Instagram masih memproses video lebih dari 7,5 menit.');
+  }
+
+  await new Promise((r) => setTimeout(r, 10000));
+
+  await new Promise(r=>setTimeout(r,10000));
   const pubRes = await fetch(`https://graph.facebook.com/v21.0/${IG_USER_ID}/media_publish`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -191,15 +206,15 @@ function scheduleDailyBatch(targetDateDDMMYYYY) {
 
     const batContent = [
       '@echo off',
-      `cd /d "${process.cwd()}"`,
-      `node batch-schedule-ig.mjs --publish "${fullVideoPath}" "${captionTxtPath}" >> "${path.join(process.cwd(), 'ig-batch.log')}" 2>&1`,
-      `schtasks /delete /tn "${taskName}" /f >nul 2>&1`,
-      'del "%~f0"',
+      `cd /d \"${process.cwd()}\"`,
+      `node batch-schedule-ig.mjs --publish \"${fullVideoPath}\" \"${captionTxtPath}\" >> \"${path.join(process.cwd(), 'ig-batch.log')}\" 2>&1`,
+      `schtasks /delete /tn \"${taskName}\" /f >nul 2>&1`,
+      'del \"%~f0\"',
     ].join('\r\n');
 
     fs.writeFileSync(runnerBat, batContent, 'ascii');
     execSync(
-      `schtasks /create /tn "${taskName}" /tr "\\"${runnerBat}\\"" /sc once /sd ${targetDateDDMMYYYY} /st ${slotTime} /f`,
+      `schtasks /create /tn \"${taskName}\" /tr \"\\\"${runnerBat}\\\"\" /sc once /sd ${targetDateDDMMYYYY} /st ${slotTime} /f`,
       { stdio: 'ignore' }
     );
     console.log(`[${idx + 1}/6] ${file} --> Dijadwalkan pukul ${slotTime} WITA`);
@@ -219,9 +234,9 @@ if (args[0] === '--publish') {
 } else if (args[0] && /^\d{2}\/\d{2}\/\d{4}$/.test(args[0])) {
   scheduleDailyBatch(args[0]);
 } else {
-  // Mode Otomatis GitHub Actions (tanpa argumen): terbitkan 1 video berikutnya
   publishNextInQueue().catch((err) => {
     console.error('[ERROR AUTO-IG]', err.message);
     process.exit(1);
   });
 }
+'@; [System.IO.File]::WriteAllText('D:\AFFILIATE-VIDEO\batch-schedule-ig.mjs', $code, [System.Text.UTF8Encoding]::new($false)); Write-Host 'BERHASIL UPDATE batch-schedule-ig.mjs!'" && cd /d D:\AFFILIATE-VIDEO && git add batch-schedule-ig.mjs && git commit -m "Perpanjang timeout IG publish ke 7.5 menit" && git push -u origin main
