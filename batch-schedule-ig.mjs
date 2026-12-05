@@ -89,53 +89,57 @@ function buildCaption(index, codeNum) {
   return tpl.text.replace('{CODE}', codeNum);
 }
 
-async function uploadToTempHost(filePath) {
-  const fileBuffer = fs.readFileSync(filePath);
-  const blob = new Blob([fileBuffer], { type: 'video/mp4' });
-  const form = new FormData();
-  form.append('file', blob, path.basename(filePath));
-
-  const res = await fetch('https://tmpfiles.org/api/v1/upload', {
-    method: 'POST',
-    body: form,
-  });
-  const json = await res.json();
-  if (!json?.data?.url) {
-    throw new Error('Gagal upload ke host sementara: ' + JSON.stringify(json));
-  }
-  return json.data.url.replace('https://tmpfiles.org/', 'https://tmpfiles.org/dl/');
-}
-
 async function publishNow(videoPath, caption) {
-  console.log(`[UPLOAD] Mengunggah ${path.basename(videoPath)} ke server IG...`);
-  const videoUrl = await uploadToTempHost(videoPath);
+  const fileName = path.basename(videoPath);
+  const fileBuffer = fs.readFileSync(videoPath);
+  const fileSize = fileBuffer.length;
+
+  console.log(`[1/3] Membuat container Resumable Upload untuk ${fileName} (${(fileSize / 1024 / 1024).toFixed(2)} MB)...`);
 
   const createRes = await fetch(`https://graph.facebook.com/v21.0/${IG_USER_ID}/media`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       media_type: 'REELS',
-      video_url: videoUrl,
+      upload_type: 'resumable',
       caption,
       share_to_feed: true,
       access_token: IG_ACCESS_TOKEN,
     }),
   });
   const createData = await createRes.json();
-  if (!createData.id) {
-    throw new Error('Gagal membuat container Reels: ' + JSON.stringify(createData));
+  if (!createData.id || !createData.uri) {
+    throw new Error('Gagal membuat sesi Resumable Upload IG: ' + JSON.stringify(createData));
   }
 
   const containerId = createData.id;
-  let isFinished = false;
+  const uploadUri = createData.uri;
 
-  for (let i = 0; i < 90; i++) {
+  console.log(`[2/3] Mengirim biner MP4 langsung ke server Meta (rupload.facebook.com)...`);
+  const uploadRes = await fetch(uploadUri, {
+    method: 'POST',
+    headers: {
+      Authorization: `OAuth ${IG_ACCESS_TOKEN}`,
+      offset: '0',
+      file_size: String(fileSize),
+      'Content-Type': 'application/octet-stream',
+    },
+    body: fileBuffer,
+  });
+  const uploadData = await uploadRes.json();
+  if (!uploadRes.ok || uploadData.success === false) {
+    throw new Error('Gagal upload biner video ke Meta: ' + JSON.stringify(uploadData));
+  }
+  console.log('  [UPLOAD SELESAI]', JSON.stringify(uploadData));
+
+  let isFinished = false;
+  for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 5000));
     const statusRes = await fetch(
       `https://graph.facebook.com/v21.0/${containerId}?fields=status_code,status&access_token=${IG_ACCESS_TOKEN}`
     );
     const statusData = await statusRes.json();
-    console.log(`  [STATUS ${i + 1}/90] ${statusData.status_code || 'UNKNOWN'}`);
+    console.log(`  [STATUS ${i + 1}/60] ${statusData.status_code || 'UNKNOWN'}`);
 
     if (statusData.status_code === 'FINISHED') {
       isFinished = true;
@@ -147,11 +151,12 @@ async function publishNow(videoPath, caption) {
   }
 
   if (!isFinished) {
-    throw new Error('Timeout: Server Instagram masih memproses video lebih dari 7,5 menit.');
+    throw new Error('Timeout: Server Instagram masih memproses video lebih dari 5 menit.');
   }
 
-  await new Promise((r) => setTimeout(r, 10000));
+  await new Promise((r) => setTimeout(r, 5000));
 
+  console.log(`[3/3] Mempublikasikan Reels ke profil IG...`);
   const pubRes = await fetch(`https://graph.facebook.com/v21.0/${IG_USER_ID}/media_publish`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -165,9 +170,9 @@ async function publishNow(videoPath, caption) {
     throw new Error('Gagal publish Reels: ' + JSON.stringify(pubData));
   }
 
-  const destPath = path.join(UPLOADED_DIR, path.basename(videoPath));
+  const destPath = path.join(UPLOADED_DIR, fileName);
   fs.renameSync(videoPath, destPath);
-  console.log(`[SUKSES] ${path.basename(videoPath)} tayang di IG Reels! Media ID: ${pubData.id}`);
+  console.log(`[SUKSES] ${fileName} tayang di IG Reels! Media ID: ${pubData.id}`);
 }
 
 async function publishNextInQueue() {
