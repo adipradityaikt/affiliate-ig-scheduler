@@ -1,4 +1,3 @@
-powershell -Command "$code = @'
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
@@ -18,49 +17,76 @@ if (!fs.existsSync(UPLOADED_DIR)) fs.mkdirSync(UPLOADED_DIR, { recursive: true }
 
 const PRIME_SLOTS = ['08:15', '12:30', '16:15', '19:30', '21:00', '22:30'];
 
+// 18 Pilihan Caption Pendek & Simpel (5 Sudut Hook + Kode Link Bio)
 const CAPTION_TEMPLATES = [
+  // #Curiosity
   {
-    hook: 'Jujur baru nemu item se-worth it ini, dipakai langsung kelihatan rapi & mahal! ✨',
-    body: 'Bahannya adem, jatuhnya pas di badan, dan gampang banget di-mix & match buat harian maupun hangout.',
-    cta: '👉 Cek produk kode #{CODE} di link Bio ya! Atau komen \"MAU\" biar gampang nyarinya 👇',
-    tags: '#outfitpria #fashionpria #ootdpria #racunshopee #stylepria #mensfashionindo #rekomendasioutfit',
+    text: 'Jujur baru nemu item se-worth it ini ✨\n👉 Cek kode #{CODE} di link Bio!\n#racunshopee #outfitpria #ootdpria',
   },
   {
-    hook: 'Upgrade penampilan harian nggak perlu ribet, cukup pakai satu item andalan ini 🔥',
-    body: 'Detail jahitan dan teksturnya rapi banget, nyaman dipakai seharian tanpa gerah.',
-    cta: '👉 Cek produk kode #{CODE} di link Bio! Komen \"INFO\" kalau mau spill ukuran & bahannya 👇',
-    tags: '#ootdindo #fashioncowok #outfitkampus #outfitnongkrong #shopeehaul #racunoutfit #menswear',
+    text: 'Nggak nyangka detailnya sebagus ini 👀\n👉 Link kode #{CODE} ada di Bio ya!\n#shopeefinds #fashionpria #menswear',
   },
   {
-    hook: 'Buat yang sering bingung mau pakai baju apa, ini penyelamat outfit paling aman! 👌',
-    body: 'Modelnya clean, timeless, dan bikin look kelihatan lebih dewasa & tertata.',
-    cta: '👉 Link beli kode #{CODE} ada di Bio profil ya! Tulis \"SPILL\" di komentar kalau suka model kayak gini 👇',
-    tags: '#bajupria #outfitkeren #inspirasiootd #fashionharian #belanjaonline #racuntiktok #outfitminimalis',
+    text: 'Ternyata ini rahasia look kelihatan rapi 🔥\n👉 Spill produk kode #{CODE} di Bio!\n#stylepria #ootdindo #racunbelanja',
   },
   {
-    hook: 'Kualitas sebagus ini tapi harganya masih ramah di kantong, auto jadi favorit! 🙌',
-    body: 'Cocok banget buat dipakai ngantor santai, ngedate, atau jalan sore.',
-    cta: '👉 Klik link di Bio (kode #{CODE}) buat cek stok warnanya sebelum kehabisan! 👇',
-    tags: '#outfitdate #gayapria #menstyle #rekomendasishopee #haulindo #fashionupdate #cleanlook',
+    text: 'Wajib masuk wishlist sebelum stoknya habis 👇\n👉 Klik kode #{CODE} di link Bio!\n#shopeehaul #outfitkeren #mensfashion',
+  },
+
+  // #Pain
+  {
+    text: 'Sering bingung mau pakai baju apa? Ini solusinya 👌\n👉 Cek kode #{CODE} di link Bio!\n#bajupria #outfitkampus #ootdharian',
   },
   {
-    hook: 'Detail teksturnya bikin tampilan langsung naik level tanpa harus usaha lebih ✨',
-    body: 'Ringan, nggak gampang kusut, dan tetap rapi dari pagi sampai malam.',
-    cta: '👉 Link produk kode #{CODE} tersedia di Bio! Bagusan warna terang atau gelap? Komen di bawah 👇',
-    tags: '#mensoutfit #fashionpriaindonesia #ootdcowok #shopeeaffiliate #styleinspo #casualoutfit',
+    text: 'Capek beli baju yang gampang kusut? Coba yang ini 🙌\n👉 Link produk kode #{CODE} di Bio!\n#fashioncowok #cleanlook #mensstyle',
   },
   {
-    hook: 'Salah satu temuan terbaik bulan ini—simple tapi efeknya langsung bikin rapi! 💯',
-    body: 'Potongannya pas di bahu dan nyaman buat aktivitas padat seharian.',
-    cta: '👉 Langsung cek kode #{CODE} di link Bio ya sebelum promo & stok ukurannya habis! 👇',
-    tags: '#racunbelanja #outfitkerenpria #fashiondaily #ootdharian #shopeefinds #mensstyle',
+    text: 'Anti gerah & anti ribet buat dipakai seharian 💯\n👉 Cek kode #{CODE} di link Bio ya!\n#outfitnongkrong #shopeeaffiliate #ootdcowok',
+  },
+  {
+    text: 'Penyelamat outfit pas lagi buru-buru keluar rumah ⚡\n👉 Nomor #{CODE} ada di link Bio!\n#outfitminimalis #fashionpriaindonesia #menstyle',
+  },
+
+  // #Desire
+  {
+    text: 'Simple tapi langsung bikin tampilan naik level ✨\n👉 Cek kode #{CODE} di link Bio!\n#outfitdate #gayapria #rekomendasioutfit',
+  },
+  {
+    text: 'Potongannya pas banget di badan, auto kelihatan mahal 🔥\n👉 Link kode #{CODE} tersedia di Bio!\n#mensoutfit #haulindo #styleinspo',
+  },
+  {
+    text: 'Cocok buat ngantor santai, ngedate, sampai nongkrong 👌\n👉 Klik kode #{CODE} di link Bio ya!\n#casualoutfit #fashionharian #racunoutfit',
+  },
+  {
+    text: 'Salah satu item andalan paling kepake bulan ini 💯\n👉 Spill kode #{CODE} di link Bio!\n#rekomendasishopee #outfitpria #ootd',
+  },
+
+  // #Objection
+  {
+    text: 'Harga ramah di kantong tapi kualitasnya niat banget 🙌\n👉 Cek kode #{CODE} di link Bio!\n#racunshopee #fashiondaily #belanjaonline',
+  },
+  {
+    text: 'Bahannya adem & jatuhnya rapi, nggak kelihatan murahan ✨\n👉 Link produk kode #{CODE} di Bio!\n#ootdpria #menswear #shopeefinds',
+  },
+  {
+    text: 'Gampang banget di-mix & match sama celana apa aja 👇\n👉 Cek nomor #{CODE} di link Bio!\n#stylepria #outfitkerenpria #shopeehaul',
+  },
+
+  // #Fear
+  {
+    text: 'Stok ukuran favoritnya cepet banget ludes ⚠️\n👉 Amankan kode #{CODE} di link Bio!\n#racuntiktok #fashionupdate #mensfashionindo',
+  },
+  {
+    text: 'Jangan sampai nyesel kehabisan warna incaranmu 👀\n👉 Langsung cek kode #{CODE} di link Bio!\n#racunbelanja #outfitpria #ootdindo',
+  },
+  {
+    text: 'Mumpung masih ready, langsung cek sebelum sold out 🔥\n👉 Klik kode #{CODE} di link Bio!\n#shopeeaffiliate #fashionpria #menstyle',
   },
 ];
 
 function buildCaption(index, codeNum) {
   const tpl = CAPTION_TEMPLATES[index % CAPTION_TEMPLATES.length];
-  const ctaWithCode = tpl.cta.replace('{CODE}', codeNum);
-  return `${tpl.hook}\n\n${tpl.body}\n\n${ctaWithCode}\n\n${tpl.tags}`;
+  return tpl.text.replace('{CODE}', codeNum);
 }
 
 async function uploadToTempHost(filePath) {
@@ -126,7 +152,6 @@ async function publishNow(videoPath, caption) {
 
   await new Promise((r) => setTimeout(r, 10000));
 
-  await new Promise(r=>setTimeout(r,10000));
   const pubRes = await fetch(`https://graph.facebook.com/v21.0/${IG_USER_ID}/media_publish`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -206,15 +231,15 @@ function scheduleDailyBatch(targetDateDDMMYYYY) {
 
     const batContent = [
       '@echo off',
-      `cd /d \"${process.cwd()}\"`,
-      `node batch-schedule-ig.mjs --publish \"${fullVideoPath}\" \"${captionTxtPath}\" >> \"${path.join(process.cwd(), 'ig-batch.log')}\" 2>&1`,
-      `schtasks /delete /tn \"${taskName}\" /f >nul 2>&1`,
-      'del \"%~f0\"',
+      `cd /d "${process.cwd()}"`,
+      `node batch-schedule-ig.mjs --publish "${fullVideoPath}" "${captionTxtPath}" >> "${path.join(process.cwd(), 'ig-batch.log')}" 2>&1`,
+      `schtasks /delete /tn "${taskName}" /f >nul 2>&1`,
+      'del "%~f0"',
     ].join('\r\n');
 
     fs.writeFileSync(runnerBat, batContent, 'ascii');
     execSync(
-      `schtasks /create /tn \"${taskName}\" /tr \"\\\"${runnerBat}\\\"\" /sc once /sd ${targetDateDDMMYYYY} /st ${slotTime} /f`,
+      `schtasks /create /tn "${taskName}" /tr "\\"${runnerBat}\\"" /sc once /sd ${targetDateDDMMYYYY} /st ${slotTime} /f`,
       { stdio: 'ignore' }
     );
     console.log(`[${idx + 1}/6] ${file} --> Dijadwalkan pukul ${slotTime} WITA`);
@@ -239,4 +264,3 @@ if (args[0] === '--publish') {
     process.exit(1);
   });
 }
-'@; [System.IO.File]::WriteAllText('D:\AFFILIATE-VIDEO\batch-schedule-ig.mjs', $code, [System.Text.UTF8Encoding]::new($false)); Write-Host 'BERHASIL UPDATE batch-schedule-ig.mjs!'" && cd /d D:\AFFILIATE-VIDEO && git add batch-schedule-ig.mjs && git commit -m "Perpanjang timeout IG publish ke 7.5 menit" && git push -u origin main
